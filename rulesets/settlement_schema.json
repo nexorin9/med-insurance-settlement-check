@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "医保结算清单规则集",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "version": { "type": "string", "minLength": 1 },
+    "region": { "type": "string" },
+    "effective_period": { "type": "string" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "field_path", "basis", "severity"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "pattern": "^R[0-9]{3,}$" },
+          "type": {
+            "type": "string",
+            "enum": ["existence", "value_set", "structure", "unique", "time_order", "linkage", "reconciliation"]
+          },
+          "field_path": { "type": "string", "minLength": 1 },
+          "basis": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] },
+          "layer": { "type": "string", "enum": ["asset_verified", "official_style"] },
+          "coverage": { "type": "string", "enum": ["covered", "not_covered", "dictionary_required"] },
+          "params": { "type": "object" },
+          "condition": { "type": "object" },
+          "description": { "type": "string" },
+          "candidate_corrections": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

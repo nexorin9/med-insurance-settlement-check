@@ -1,0 +1,13 @@
+# 非敏感运行配置；凭据与端点见 .env.example，绝不写在此文件。
+
+default_region = "*"
+default_ruleset = "rulesets/settlement_v1.yaml"
+out_dir = "out"
+sample_cap = 20
+reconciliation_tolerance = 0.01
+scale_limits = { max_total_rows = 1000, max_total_ms = 60000, max_p95_ms = 50 }
+
+[ui]
+compact_width = 1000
+toast_duration_ms = 4000
+theme = "light"

@@ -1,0 +1,228 @@
+# 医保结算清单规则集 v1.0
+# 字段口径：domain/dictionaries/医保结算清单字段规范.md
+# 编码结构：domain/dictionaries/医保编码规则_ICD与药品.md（医保发〔2019〕55号）
+version: "v1.0"
+region: "*"
+effective_period: "2026-10"
+rules:
+  - id: R001
+    type: existence
+    field_path: 清单流水号
+    basis: "医疗保障基金结算清单填写规范（医保办发〔2021〕34号）"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 清单流水号必填，作为行唯一键
+    params:
+      fields: ['清单流水号']
+    candidate_corrections: ['从 HIS 导出记录中补录清单流水号，禁止留空']
+
+  - id: R002
+    type: value_set
+    field_path: 入院途径
+    basis: "医疗保障基金结算清单填写规范（医保办发〔2021〕34号）"
+    severity: major
+    layer: asset_verified
+    coverage: covered
+    description: 入院途径取值 1 急诊 / 2 门诊 / 3 其他机构转入 / 9 其他
+    params:
+      allowed: [1, 2, 3, 9]
+    candidate_corrections: ['按院内入院登记原始凭证改为 1、2、3 或 9']
+
+  - id: R003
+    type: value_set
+    field_path: 治疗类别
+    basis: "医疗保障基金结算清单填写规范（医保办发〔2021〕34号）"
+    severity: major
+    layer: asset_verified
+    coverage: covered
+    description: 治疗类别取值 1 西医 / 2 中医 / 3 中西医
+    params:
+      allowed: [1, 2, 3]
+    candidate_corrections: ['按出院结算类别改为 1、2 或 3']
+
+  - id: R004
+    type: structure
+    field_path: 主要诊断代码
+    basis: "医保发〔2019〕55号·ICD-10医保版6位编码"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 主要诊断代码须为 ICD-10 医保版 6 位：1 位大写字母 + 5 位数字
+    params:
+      pattern: '^[A-Z][0-9]{5}$'
+      length: 6
+    candidate_corrections: ['按医保 ICD-10 医保版填写 6 位诊断代码']
+
+  - id: R005
+    type: structure
+    field_path: 主要手术操作代码
+    basis: "医保发〔2019〕55号·ICD-9-CM-3医保版6位编码"
+    severity: major
+    layer: asset_verified
+    coverage: covered
+    description: 有手术操作时，主要手术操作代码须为 6 位数字
+    params:
+      pattern: '^[0-9]{6}$'
+      length: 6
+    candidate_corrections: ['按医保 ICD-9-CM-3 医保版填写 6 位手术操作代码']
+    condition:
+      kind: nullity
+      field: 主要手术操作名称
+      op: not_null
+
+  - id: R006
+    type: structure
+    field_path: 西药编码
+    basis: "医保发〔2019〕55号·西药编码23位6部分"
+    severity: minor
+    layer: asset_verified
+    coverage: covered
+    description: 西药编码出现时须为 23 位，首位大写 X
+    params:
+      pattern: '^X[A-Z0-9]{22}$'
+      length: 23
+    candidate_corrections: ['按 23 位医保西药编码规则重填']
+
+  - id: R007
+    type: linkage
+    field_path: 离院方式
+    basis: "医疗保障基金结算清单填写规范·离院方式填报硬规则"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 离院方式为 2 转院 / 3 转社区时拟接收机构名称与代码必填
+    params:
+      when_field: 离院方式
+      when_values: [2, 3]
+      require_fields: ['拟接收机构名称', '拟接收机构代码']
+    candidate_corrections: ['补录拟接收机构名称与代码，或改按实际离院方式填报']
+
+  - id: R008
+    type: time_order
+    field_path: 入院时间
+    basis: "医疗保障基金结算清单填写规范·住院时间与费用日期窗"
+    severity: major
+    layer: asset_verified
+    coverage: covered
+    description: 入院时间不得晚于出院时间；费用明细日期须落在住院区间内
+    params:
+      start_field: 入院时间
+      end_field: 出院时间
+      detail_field: 费用明细日期
+    candidate_corrections: ['核对 HIS 入出院登记时间与费用明细日期，按原始凭证修正']
+
+  - id: R009
+    type: unique
+    field_path: 清单流水号
+    basis: "医疗保障基金结算清单填写规范·清单流水号唯一"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 同一批次内清单流水号不得重复
+    params:
+      field: 清单流水号
+    candidate_corrections: ['重新生成清单流水号并核对导出行位']
+
+  - id: R010
+    type: unique
+    field_path: 主要诊断名称
+    basis: "医疗保障基金结算清单填写规范·主要诊断有且只有一个"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 主要诊断有且只有一个，其他诊断栏不得夹带主要诊断标记
+    params:
+      field: 主要诊断名称
+      forbidden_in: 其他诊断
+      forbidden_markers: ['主要诊断', '主诊断']
+    candidate_corrections: ['将重复的主要诊断移入其他诊断栏并保持唯一主诊断']
+
+  - id: R011
+    type: reconciliation
+    field_path: 金额合计
+    basis: "医保办发〔2021〕34号·医疗收费信息勾稽"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 14 类费用金额之和应等于金额合计
+    params:
+      equation: fee_sum
+      tolerance: 0.01
+    candidate_corrections: ['按 14 类费用明细重算金额合计，差额不得超 0.01 元']
+
+  - id: R012
+    type: reconciliation
+    field_path: 金额合计
+    basis: "医保办发〔2021〕34号·医疗收费信息勾稽"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 六项支付之和应等于金额合计
+    params:
+      equation: payment_sum
+      tolerance: 0.01
+    candidate_corrections: ['按支付分项重算金额合计，核对个人负担与其他支付']
+
+  - id: R013
+    type: structure
+    field_path: 主要诊断代码
+    basis: "医保发〔2019〕55号·诊断代码字典映射"
+    severity: major
+    layer: official_style
+    coverage: dictionary_required
+    description: 诊断代码须存在于当版医保 ICD-10 字典库
+    params:
+      dictionary: 医保ICD-10诊断代码库
+      pattern: '^[A-Z][0-9]{5}$'
+    candidate_corrections: ['从国家医保编码标准数据库查询有效代码后重填']
+
+  - id: R014
+    type: existence
+    field_path: 中医诊断代码
+    basis: "医疗保障基金结算清单填写规范·193项样式（资产未收录）"
+    severity: minor
+    layer: official_style
+    coverage: not_covered
+    description: 中医诊断代码 95 国标逐项明细未收录，本版不判定
+    params:
+      fields: ['中医诊断代码']
+    candidate_corrections: ['等待官方样式字典装载后再判定']
+
+  - id: R015
+    type: value_set
+    field_path: 住院医疗类型
+    basis: "医疗保障基金结算清单填写规范·住院医疗类型"
+    severity: major
+    layer: asset_verified
+    coverage: covered
+    description: 住院医疗类型取值 1 住院 / 2 日间手术
+    params:
+      allowed: [1, 2]
+    candidate_corrections: ['按实际住院类型改为 1 或 2']
+
+  - id: R016
+    type: linkage
+    field_path: 主要手术操作名称
+    basis: "医疗保障基金结算清单填写规范·手术操作名称与代码同时填报"
+    severity: major
+    layer: asset_verified
+    coverage: covered
+    description: 有手术操作名称时手术操作代码必填
+    params:
+      when_field: 主要手术操作名称
+      when_op: not_null
+      require_fields: ['主要手术操作代码']
+    candidate_corrections: ['补录 6 位手术操作代码，或清空误填的手术名称']
+
+  - id: R017
+    type: existence
+    field_path: 主要诊断名称
+    basis: "医疗保障基金结算清单填写规范·诊断名称与代码同时填报"
+    severity: blocker
+    layer: asset_verified
+    coverage: covered
+    description: 主要诊断名称必填，须与主要诊断代码同时填报
+    params:
+      fields: ['主要诊断名称']
+    candidate_corrections: ['补录主要诊断名称，并与主要诊断代码保持一致']

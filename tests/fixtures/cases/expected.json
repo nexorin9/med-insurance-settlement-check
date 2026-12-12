@@ -1,0 +1,13 @@
+{
+  "ruleset_version": "v1.0",
+  "cases": [
+    {"file": "missing_required.csv", "expect": {"rule_id": "R001", "status": "violation"}},
+    {"file": "value_set_out_of_range.csv", "expect": {"rule_id": "R002", "status": "violation"}},
+    {"file": "code_length.csv", "expect": {"rule_id": "R004", "status": "violation"}},
+    {"file": "linkage_missing.csv", "expect": {"rule_id": "R007", "status": "violation"}},
+    {"file": "date_out_of_range.csv", "expect": {"rule_id": "R008", "status": "violation"}},
+    {"file": "reconciliation_mismatch.csv", "expect": {"rule_id": "R011", "status": "violation"}},
+    {"file": "duplicate_id.csv", "expect": {"rule_id": "R009", "status": "ambiguous"}},
+    {"file": "type_mismatch.csv", "expect": {"rule_id": "R002", "status": "coerce_error"}}
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "alias_conflicts": [],
+  "covered_fields": [
+    "清单流水号",
+    "入院途径",
+    "治疗类别",
+    "主要诊断代码",
+    "主要手术操作代码",
+    "西药编码",
+    "离院方式",
+    "入院时间",
+    "清单流水号",
+    "主要诊断名称",
+    "金额合计",
+    "金额合计",
+    "主要诊断代码",
+    "住院医疗类型",
+    "主要手术操作名称",
+    "主要诊断名称"
+  ],
+  "dead_rules": [],
+  "layer_counts": {
+    "asset_verified": 15,
+    "official_style": 2
+  },
+  "missing_basis": [],
+  "not_covered_fields": [
+    "中医诊断代码"
+  ],
+  "ok": true,
+  "rule_count": 17,
+  "severity_missing": [],
+  "value_set_mismatches": [],
+  "version": "v1.0"
+}

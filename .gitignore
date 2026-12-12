@@ -1,0 +1,44 @@
+# 环境与凭据
+.env
+.env.*
+!.env.example
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# 依赖与构建产物
+node_modules/
+target/
+dist/
+build/
+coverage/
+.next/
+*.egg-info/
+*.egg
+
+# 运行时数据与日志（脱敏样例与产物不入库，可由脚本重新生成）
+data/
+logs/
+out/
+*.log
+*.tmp
+*.temp
+
+# 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# round 元数据（不属于发布产物）
+score.json
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
